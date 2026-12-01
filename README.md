@@ -10,7 +10,8 @@ Een persoonlijke portfolio van Stijn van de Pol, gepresenteerd als een **interac
 - **Eenvoudige weergave** — het portfolio als gewone, snelle pagina zonder desktop (S-menu, zijbalk, Help of Spotlight). Mobiel (≤ 768 px) gebruikt dit automatisch.
 - **macOS-desktop** — vensterbeheer (slepen, resizen, zoomen, tegelen, minimaliseren naar het Dock), menubalk met toetsenbordnavigatie, Dock, Spotlight (`⌘K`), Launchpad (met verstopte extra's: Rekenmachine en Snake), Finder, Terminal, Systeeminstellingen, Contact — in Liquid Glass-stijl (doorzichtige menubalk, zwevende zijbalken, lichtranden, breking in het Dock).
 - **Weergave** — Licht / Donker / Automatisch, vijf accentkleuren (standaard **blauw**), verminder beweging en transparantie.
-- **SEO** — statische, semantische HTML met alle inhoud, canonical, Open Graph, JSON-LD, `robots.txt`, `sitemap.xml`; werkt ook zonder JavaScript.
+- **Statische HTML** met alle inhoud (werkt ook zonder JavaScript) en Open Graph voor linkvoorbeelden. De site wordt bewust niet geïndexeerd: `noindex` in de HTML en een `X-Robots-Tag`-header (`robots.txt` laat crawlers toe, anders zien ze de noindex niet). Geen sitemap en geen JSON-LD met persoonsgegevens.
+- **Bots weren** gebeurt bij Cloudflare (Bot Fight Mode, AI-crawlers blokkeren, e-mailadressen versleutelen). De security headers staan in `nginx-security-headers.conf` en `nginx-csp.conf`; de CSP heeft een nonce per request, zodat Cloudflare zijn botdetectie-script kan injecteren, en staat niet op de pdf.
 - **Toegankelijk** — volledig toetsenbord, ARIA, focus-ring, contrast per accent berekend, `prefers-reduced-motion/-transparency/-contrast`.
 - Veilige rendering (alle content escaped), self-hosted iconen en lettertype — geen externe afhankelijkheden.
 

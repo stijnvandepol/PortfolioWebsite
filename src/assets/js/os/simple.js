@@ -9,11 +9,29 @@ import { mountContributions } from '../ui/contributions.js';
 import { lang, setLanguage } from '../core/i18n.js';
 import { CONFIG } from '../data/config.js';
 
+// Cloudflare versleutelt e-mailadressen in de HTML (tegen harvesters). Zijn eigen decodeerscript
+// ziet de inhoud van <template> niet, dus de Engelse versie ontsleutelen we hier.
+// Formaat: hex, eerste byte is de sleutel, de rest XOR die sleutel.
+const cfDecode = (hex) => {
+  const key = parseInt(hex.slice(0, 2), 16);
+  let out = '';
+  for (let i = 2; i < hex.length; i += 2) out += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16) ^ key);
+  return out;
+};
+function decodeEmails(root) {
+  root.querySelectorAll('[data-cfemail]').forEach((e) => e.replaceWith(cfDecode(e.dataset.cfemail)));
+  root.querySelectorAll('a[href*="/cdn-cgi/l/email-protection#"]').forEach((a) => { a.href = `mailto:${cfDecode(a.getAttribute('href').split('#')[1])}`; });
+}
+
 export function initSimple() {
   // Engels: de Engelse versie uit <template id="static-en"> in de plaats van de Nederlandse zetten.
   const nlRoot = document.getElementById('static-portfolio');
   const enTpl = document.getElementById('static-en');
-  if (lang === 'en' && nlRoot && enTpl) nlRoot.replaceWith(enTpl.content.cloneNode(true));
+  if (lang === 'en' && nlRoot && enTpl) {
+    const en = enTpl.content.cloneNode(true);
+    decodeEmails(en);
+    nlRoot.replaceWith(en);
+  }
   document.title = CONFIG.site.title;
   const langBtn = document.getElementById('view-lang');
   if (langBtn) { langBtn.hidden = false; langBtn.addEventListener('click', () => setLanguage(langBtn.dataset.lang)); }

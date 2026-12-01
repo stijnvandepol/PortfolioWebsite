@@ -5,9 +5,9 @@
 // Genereert uit src/assets/js/data/config.js:
 //   1. de statische, crawlbare portfolio-HTML (mobiel, eenvoudige weergave,
 //      zoekmachines, gebruikers zonder JavaScript)   → <!-- static:start/end -->
-//   2. title, meta description, canonical, Open Graph, Twitter en JSON-LD
+//   2. title, meta description, robots (noindex), canonical, Open Graph en Twitter
 //                                                    → <!-- head:start/end -->
-//   3. sitemap.xml
+// De site wordt bewust niet geïndexeerd: geen sitemap en geen JSON-LD met persoonsgegevens.
 //
 // Gebruik:  node scripts/generate-static.mjs          (schrijft src/index.html)
 //           node scripts/generate-static.mjs --check  (faalt als index.html verouderd is)
@@ -28,37 +28,10 @@ const ext = 'target="_blank" rel="noopener noreferrer"';
 const tags = (list, cls = 'm-tags') => `<ul class="${cls}">${list.map((t) => `<li class="m-tag">${esc(t)}</li>`).join('')}</ul>`;
 
 // ---------------------------------------------------------------- <head>
-const ld = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'Person',
-      '@id': `${site.url}#person`,
-      name: p.name,
-      jobTitle: p.role,
-      description: p.intro,
-      url: site.url,
-      image: site.image,
-      email: `mailto:${p.email}`,
-      address: { '@type': 'PostalAddress', addressLocality: 'Landhorst', addressRegion: 'Noord-Brabant', addressCountry: 'NL' },
-      sameAs: [p.github, p.linkedin],
-      alumniOf: CONFIG.education.map((e) => ({ '@type': 'EducationalOrganization', name: e.org })),
-      knowsAbout: CONFIG.skills.flatMap((s) => s.items),
-    },
-    { '@type': 'WebSite', '@id': `${site.url}#website`, url: site.url, name: `${p.name} | Portfolio`, inLanguage: 'nl-NL', author: { '@id': `${site.url}#person` } },
-    {
-      '@type': 'ItemList',
-      name: 'Projecten',
-      itemListElement: CONFIG.projects.map((pr, i) => ({
-        '@type': 'ListItem', position: i + 1,
-        item: { '@type': 'CreativeWork', name: pr.title, description: pr.text, url: pr.url || `${site.url}#projecten/${pr.id}`, keywords: pr.tags.join(', '), author: { '@id': `${site.url}#person` } },
-      })),
-    },
-  ],
-};
 const head = `<!-- head:start (gegenereerd door scripts/generate-static.mjs — niet handmatig wijzigen) -->
   <title>${esc(site.title)}</title>
   <meta name="description" content="${esc(site.description)}">
+  <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
   <link rel="canonical" href="${esc(site.url)}">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="nl_NL">
@@ -74,7 +47,6 @@ const head = `<!-- head:start (gegenereerd door scripts/generate-static.mjs — 
   <meta name="twitter:title" content="${esc(site.title)}">
   <meta name="twitter:description" content="${esc(site.description)}">
   <meta name="twitter:image" content="${esc(site.image)}">
-  <script type="application/ld+json">${JSON.stringify(ld)}</script>
   <!-- head:end -->`;
 
 // ---------------------------------------------------------------- body
@@ -184,12 +156,6 @@ const body = `<!-- static:start (gegenereerd door scripts/generate-static.mjs, n
   <template id="static-en">${staticPortfolio('en')}</template>
   <!-- static:end -->`;
 
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>${esc(site.url)}</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
-</urlset>
-`;
-
 // ---------------------------------------------------------------- schrijven
 const file = src('index.html');
 const before = readFileSync(file, 'utf8');
@@ -203,5 +169,4 @@ if (process.argv.includes('--check')) {
   console.log('index.html is up-to-date'); process.exit(0);
 }
 writeFileSync(file, html);
-writeFileSync(src('sitemap.xml'), sitemap);
-console.log(`index.html + sitemap.xml gegenereerd (${CONFIG.projects.length} projecten, ${CONFIG.experience.length} ervaringen, ${CONFIG.skills.length} skillgroepen)`);
+console.log(`index.html gegenereerd (${CONFIG.projects.length} projecten, ${CONFIG.experience.length} ervaringen, ${CONFIG.skills.length} skillgroepen)`);

@@ -30,7 +30,7 @@ export const CONTENT = {
     name: 'Stijn van de Pol',
     role: { nl: 'Student IT Infrastructure & Cybersecurity', en: 'IT Infrastructure & Cybersecurity student' },
     intro: { nl: 'Student HBO-ICT aan Fontys met een specialisatie in Infrastructuur & Cybersecurity. Ik wil begrijpen hoe systemen werken en hoe ik ze kan verbeteren en beveiligen. Dat bouw en test ik in mijn eigen homelab.', en: 'ICT student at Fontys, specializing in Infrastructure & Cybersecurity. I want to understand how systems work and how to improve and secure them. I build and test that in my own homelab.' },
-    email: 'Stijnvdpol@outlook.com',
+    email: ['Stijnvdpol', 'outlook.com'].join('@'), // niet als één tekst in dit bestand, tegen e-mailharvesters
     location: 'Landhorst, Noord-Brabant',
     github: 'https://github.com/stijnvandepol',
     linkedin: 'https://www.linkedin.com/in/stijnvandepol/',

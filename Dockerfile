@@ -11,5 +11,7 @@ RUN node scripts/generate-static.mjs
 FROM nginx:alpine
 COPY --from=static /app/src /usr/share/nginx/html
 COPY nginx-default.conf /etc/nginx/conf.d/default.conf
+COPY nginx-security-headers.conf /etc/nginx/snippets/security-headers.conf
+COPY nginx-csp.conf /etc/nginx/snippets/csp.conf
 
 EXPOSE 80

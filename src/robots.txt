@@ -1,4 +1,4 @@
+# Crawlers mogen kijken, zodat ze de noindex zien en de site uit zoekresultaten halen.
+# AI-crawlers worden bij Cloudflare geblokkeerd.
 User-agent: *
 Allow: /
-
-Sitemap: https://stijnvandepol.nl/sitemap.xml
